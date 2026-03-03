@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Bold Editorial Portfolio">
+    <title>Bold Editorial</title>
+    <!-- High-impact sans-serif fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;500&family=Russo+One&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- GSAP for 3D Carousel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/Observer.min.js"></script>
+</head>
+
+<body>
+    <div id="stars-container"></div>
+    <nav>
+        <a href="#" class="logo-link">
+            <img src="assets/logo.gif" alt="Portfolio Logo" class="site-logo">
+        </a>
+        <div class="nav-links">
+            <a href="#gallery">Gallery</a>
+            <a href="#about">About</a>
+            <a href="#contact">Contact</a>
+        </div>
+    </nav>
+    <main id="gallery">
+        <div class="carousel-perspective">
+            <div class="carousel-rotator">
+
+                <div class="carousel-card">
+                    <div class="card-face front">01<br>Art</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">02<br>Design</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">03<br>Culture</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">04<br>Style</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="carousel-controls">
+            <button id="prevBtn" class="nav-arrow">&lt;</button>
+            <div class="instruction">HOLD & DRAG TO NAVIGATE</div>
+            <button id="nextBtn" class="nav-arrow">&gt;</button>
+        </div>
+    </main>
+
+    <header class="hero">
+        <h1>Ryan's Portfolio</h1>
+    </header>
+
+    <footer id="contact">
+        <h2>GET IN TOUCH</h2>
+        <p>hello@boldeditorial.com</p>
+    </footer>
+
+    <script>
+        const starsContainer = document.getElementById('stars-container');
+        const numStars = 150; // Number of stars
+
+        for (let i = 0; i < numStars; i++) {
+            const star = document.createElement('div');
+            star.classList.add('star');
+
+            // Random size between 1px and 2.5px
+            const size = Math.random() * 1.5 + 1;
+            star.style.width = `${size}px`;
+            star.style.height = `${size}px`;
+
+            // Random position
+            star.style.left = `${Math.random() * 100}vw`;
+            star.style.top = `${Math.random() * 100}vh`;
+
+            // Random animation properties for unsynchronized twinkling
+            star.style.animationDuration = `${Math.random() * 3 + 2}s`;
+            star.style.animationDelay = `${Math.random() * 5}s`;
+
+            starsContainer.appendChild(star);
+        }
+
+        // GSAP Carousel Logic
+        gsap.registerPlugin(Observer);
+
+        const cards = gsap.utils.toArray('.carousel-card');
+        const rotator = document.querySelector('.carousel-rotator');
+        const totalCards = cards.length;
+
+        // Configuration
+        const radius = 850; // Increased distance of cards from center of rotation for wider spread
+        const cardAngle = 360 / totalCards;
+        let currentRotation = 0;
+        let targetRotation = 0;
+
+        // Initialize Card Positions
+        cards.forEach((card, index) => {
+            gsap.set(card, {
+                rotationY: index * cardAngle,
+                z: radius,
+                transformOrigin: "50% 50% " + -radius + "px"
+            });
+            // Assign a unique attribute to track index
+            card.dataset.index = index;
+        });
+
+        // Set initial state
+        updateCardStates();
+
+        // Drag functionality with GSAP Observer
+        Observer.create({
+            target: window,
+            type: "pointer,touch",
+            onDrag: (e) => {
+                // Determine drag ratio. Swiping left rotates right (negative deltaX)
+                let dragSensitivity = 0.2; // Decreased sensitivity for heavier 'feel' on wider layout
+                targetRotation += e.deltaX * dragSensitivity;
+            },
+            onStop: (e) => {
+                // Snap to nearest card
+                snapTargetRotation();
+            }
+        });
+
+        // Button functionality
+        document.getElementById('prevBtn').addEventListener('click', () => {
+            targetRotation += cardAngle; // Rotate right brings previous card
+            snapTargetRotation();
+        });
+
+        document.getElementById('nextBtn').addEventListener('click', () => {
+            targetRotation -= cardAngle; // Rotate left brings next card
+            snapTargetRotation();
+        });
+
+        function snapTargetRotation() {
+            let snapAngle = Math.round(targetRotation / cardAngle) * cardAngle;
+            gsap.to({ val: targetRotation }, {
+                val: snapAngle,
+                duration: 0.8,
+                ease: "power2.out",
+                onUpdate: function () { targetRotation = this.targets()[0].val; }
+            });
+        }
+
+        // Ticker loop for lerped rotation update & state management
+        gsap.ticker.add(() => {
+            // Smoothly interpolate current towards target
+            currentRotation += (targetRotation - currentRotation) * 0.1;
+
+            // Apply rotation to container wrapper
+            gsap.set(rotator, {
+                rotationY: currentRotation
+            });
+
+            updateCardStates();
+        });
+
+        function updateCardStates() {
+            // Normalize current rotation to 0-359.99
+            let normalizedRot = currentRotation % 360;
+            if (normalizedRot < 0) normalizedRot += 360;
+
+            // Calculate which card index is closest to 0 degrees relative to camera
+            let activeIndex = Math.round((360 - normalizedRot) / cardAngle) % totalCards;
+
+            // Apply scale and styling logic
+            cards.forEach(card => {
+                if (parseInt(card.dataset.index) === activeIndex) {
+                    card.classList.add('active');
+                } else {
+                    card.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

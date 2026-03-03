@@ -1,0 +1,315 @@
+/* Global Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #000000;
+    color: #FFFFFF;
+    font-family: 'Inter', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+
+/* Star Background */
+#stars-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -2;
+    overflow: hidden;
+    pointer-events: none;
+    background-color: #000000;
+}
+
+.star {
+    position: absolute;
+    background-color: #FFFFFF;
+    border-radius: 50%;
+    opacity: 0;
+    animation: twinkle infinite alternate ease-in-out;
+}
+
+@keyframes twinkle {
+    0% {
+        opacity: 0.1;
+        box-shadow: 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    100% {
+        opacity: 0.7;
+        box-shadow: 0 0 6px rgba(255, 255, 255, 0.8), 0 0 10px rgba(255, 255, 255, 0.4);
+    }
+}
+
+/* Typography elements */
+h1,
+h2,
+h3,
+.logo {
+    font-family: 'Oswald', sans-serif;
+    text-transform: uppercase;
+    line-height: 1.1;
+}
+
+/* Nav */
+nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 40px;
+    /* Decreased top/bottom padding to make header smaller */
+    position: sticky;
+    top: 0;
+    background: rgba(0, 0, 0, 0.8);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.logo-link {
+    display: block;
+    margin-left: 0px;
+    /* Base margin handled by nav padding, but adjusted here if needed */
+    z-index: 110;
+}
+
+.site-logo {
+    height: 82px;
+    width: auto;
+    display: block;
+    background: transparent;
+    border: none;
+    object-fit: contain;
+    image-rendering: -webkit-optimize-contrast;
+    /* Total Transform Reset: Locked perfectly upright, no CSS spin */
+    transform: none;
+}
+
+/* Mobile Compatibility */
+@media (max-width: 768px) {
+    nav {
+        padding: 0.5rem 20px;
+        /* Reduce total nav padding */
+    }
+
+    .logo-link {
+        margin-left: 0px;
+    }
+}
+
+.nav-links a {
+    color: #FFFFFF;
+    text-decoration: none;
+    margin-left: 3rem;
+    font-size: 1.125rem;
+    /* Increased by approx 2pts from 1rem (16px -> 18px) */
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.3s ease;
+}
+
+.nav-links a:hover {
+    color: #AAAAAA;
+}
+
+/* Hero Section (Now appearing below carousel) */
+.hero {
+    padding: 2rem 4rem 4rem;
+    text-align: center;
+}
+
+.hero h1 {
+    font-size: clamp(3rem, 10vw, 7.85rem);
+    /* Scaled down max size by ~2pts */
+    letter-spacing: -3px;
+    margin-top: 2rem;
+    /* Pushed down slightly */
+    margin-bottom: 1rem;
+    white-space: nowrap;
+    color: #FFFFFF;
+    text-shadow: 0 0 0 rgba(138, 43, 226, 0);
+    transition: text-shadow 0.5s ease;
+    cursor: default;
+    font-family: 'Russo One', sans-serif;
+}
+
+
+
+
+/* 3D Carousel / Gallery */
+main {
+    padding: 4rem 0 2rem;
+    overflow: hidden;
+    position: relative;
+    height: 70vh;
+    /* Increased height for larger perspective view */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.carousel-perspective {
+    width: 100%;
+    height: 100%;
+    max-width: 90vw;
+    margin: 0 auto;
+    perspective: 3000px;
+    /* Increased 3D depth field to accommodate 25% larger boxes */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+    /* Prevent clipping of larger scaled boxes */
+}
+
+.carousel-rotator {
+    position: relative;
+    width: 500px;
+    /* Increased by 25% (was 400px) */
+    height: 625px;
+    /* Increased by 25% (was 500px) */
+    transform-style: preserve-3d;
+    /* Children exist in 3D */
+    /* Push back further to fit larger boxes */
+    transform: translateZ(-900px);
+    will-change: transform;
+}
+
+.carousel-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    /* Scale down inactive cards and dim them */
+    transition: filter 0.4s ease, transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    filter: brightness(0.4);
+    transform: scale(0.85);
+    /* Default scale for distant cards */
+}
+
+.carousel-card.active {
+    filter: brightness(1.2);
+    transform: scale(1.15);
+    /* Enlarge the front card specifically */
+}
+
+/* Creating the 3D Box geometry for the game cases */
+.card-face {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #050510;
+    border: 1px solid rgba(80, 150, 255, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 2rem;
+    font-family: 'Russo One', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    backface-visibility: hidden;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.carousel-card.active .card-face {
+    border-color: rgba(80, 150, 255, 0.8);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 30px rgba(80, 150, 255, 0.4);
+}
+
+/* Front Cover */
+.card-face.front {
+    transform: translateZ(15px);
+    /* Half the thickness forward */
+}
+
+/* Side Spine (Left edge) */
+.card-face.spine {
+    width: 30px;
+    /* Thickness of case */
+    transform: rotateY(-90deg) translateZ(15px);
+    /* Translate half original width *after* rotate */
+    left: -15px;
+    /* Offset to attach to left edge */
+    background-color: #030308;
+    border-left: 2px solid rgba(80, 150, 255, 0.5);
+    border-right: none;
+}
+
+.carousel-card.active .card-face.spine {
+    border-left: 2px solid rgba(80, 150, 255, 1);
+    box-shadow: -10px 0 20px rgba(80, 150, 255, 0.3);
+}
+
+/* Carousel Controls */
+.carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 2rem;
+    z-index: 10;
+}
+
+.nav-arrow {
+    background: transparent;
+    border: 2px solid rgba(80, 150, 255, 0.3);
+    color: rgba(80, 150, 255, 0.8);
+    font-family: 'Inter', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.nav-arrow:hover {
+    border-color: rgba(80, 150, 255, 1);
+    color: #FFFFFF;
+    box-shadow: 0 0 15px rgba(80, 150, 255, 0.6);
+    transform: scale(1.1);
+}
+
+.instruction {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    letter-spacing: 4px;
+    color: rgba(255, 255, 255, 0.5);
+    text-transform: uppercase;
+    text-shadow: 0 0 10px rgba(80, 150, 255, 0.3);
+}
+
+/* Footer Section */
+footer {
+    padding: 6rem 4rem;
+    text-align: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+footer h2 {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    letter-spacing: -1px;
+}
+
+footer p {
+    font-size: 1.2rem;
+    color: #888888;
+}
