@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;500&family=Russo+One&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Oswald:wght@700&family=Inter:wght@400;500&family=Bebas+Neue&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
 
@@ -22,13 +22,13 @@
 <body>
     <div id="stars-container"></div>
     <nav>
-        <a href="#" class="logo-link">
+        <a href="index.html" class="logo-link">
             <img src="assets/logo.gif" alt="Portfolio Logo" class="site-logo">
         </a>
         <div class="nav-links">
-            <a href="#gallery">Gallery</a>
-            <a href="#about">About</a>
-            <a href="#contact">Contact</a>
+            <a href="gallery.html">GALLERY</a>
+            <a href="about.html">ABOUT</a>
+            <a href="contact.html">CONTACT</a>
         </div>
     </nav>
     <main id="gallery">
@@ -36,22 +36,42 @@
             <div class="carousel-rotator">
 
                 <div class="carousel-card">
-                    <div class="card-face front">01<br>Art</div>
+                    <div class="card-face front">01<br>ART</div>
                     <div class="card-face spine"></div>
                 </div>
 
                 <div class="carousel-card">
-                    <div class="card-face front">02<br>Design</div>
+                    <div class="card-face front">02<br>DESIGN</div>
                     <div class="card-face spine"></div>
                 </div>
 
                 <div class="carousel-card">
-                    <div class="card-face front">03<br>Culture</div>
+                    <div class="card-face front">03<br>WEB</div>
                     <div class="card-face spine"></div>
                 </div>
 
                 <div class="carousel-card">
-                    <div class="card-face front">04<br>Style</div>
+                    <div class="card-face front">04<br>CULTURE</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">05<br>STYLE</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">06<br>MEDIA</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">07<br>DEV</div>
+                    <div class="card-face spine"></div>
+                </div>
+
+                <div class="carousel-card">
+                    <div class="card-face front">08<br>ARCHIVE</div>
                     <div class="card-face spine"></div>
                 </div>
 
@@ -98,27 +118,43 @@
             starsContainer.appendChild(star);
         }
 
+        // Shooting star logic
+        function spawnShootingStar() {
+            const shootingStar = document.createElement('div');
+            shootingStar.classList.add('shooting-star');
+
+            // Start at a random high point, biased towards the right
+            shootingStar.style.left = `${Math.random() * 100 + 50}vw`;
+            shootingStar.style.top = `${Math.random() * -20 - 10}vh`;
+
+            // Random animation duration
+            shootingStar.style.animationDuration = `${Math.random() * 1.5 + 1.5}s`;
+
+            starsContainer.appendChild(shootingStar);
+
+            // Cleanup after animation completes
+            setTimeout(() => {
+                shootingStar.remove();
+            }, 4000);
+
+            // Schedule the next one between 5 and 15 seconds
+            setTimeout(spawnShootingStar, Math.random() * 10000 + 5000);
+        }
+
+        // Initial launch
+        setTimeout(spawnShootingStar, Math.random() * 5000 + 2000);
+
         // GSAP Carousel Logic
         gsap.registerPlugin(Observer);
 
         const cards = gsap.utils.toArray('.carousel-card');
-        const rotator = document.querySelector('.carousel-rotator');
         const totalCards = cards.length;
 
-        // Configuration
-        const radius = 850; // Increased distance of cards from center of rotation for wider spread
-        const cardAngle = 360 / totalCards;
-        let currentRotation = 0;
-        let targetRotation = 0;
+        let currentIndexTarget = 0; // Target index we animate towards (can be negative or > total)
+        let currentIndexExact = 0;  // Lerped continuous index
 
-        // Initialize Card Positions
+        // Initialize Card indices
         cards.forEach((card, index) => {
-            gsap.set(card, {
-                rotationY: index * cardAngle,
-                z: radius,
-                transformOrigin: "50% 50% " + -radius + "px"
-            });
-            // Assign a unique attribute to track index
             card.dataset.index = index;
         });
 
@@ -130,61 +166,88 @@
             target: window,
             type: "pointer,touch",
             onDrag: (e) => {
-                // Determine drag ratio. Swiping left rotates right (negative deltaX)
-                let dragSensitivity = 0.2; // Decreased sensitivity for heavier 'feel' on wider layout
-                targetRotation += e.deltaX * dragSensitivity;
+                // Determine drag ratio. Swiping left translates right (negative deltaX)
+                let dragSensitivity = 0.003; // Smooth sensitivity for index mapping
+                currentIndexTarget -= e.deltaX * dragSensitivity;
             },
             onStop: (e) => {
-                // Snap to nearest card
-                snapTargetRotation();
+                snapTargetIndex();
             }
         });
 
         // Button functionality
         document.getElementById('prevBtn').addEventListener('click', () => {
-            targetRotation += cardAngle; // Rotate right brings previous card
-            snapTargetRotation();
+            currentIndexTarget -= 1;
+            snapTargetIndex();
         });
 
         document.getElementById('nextBtn').addEventListener('click', () => {
-            targetRotation -= cardAngle; // Rotate left brings next card
-            snapTargetRotation();
+            currentIndexTarget += 1;
+            snapTargetIndex();
         });
 
-        function snapTargetRotation() {
-            let snapAngle = Math.round(targetRotation / cardAngle) * cardAngle;
-            gsap.to({ val: targetRotation }, {
-                val: snapAngle,
+        function snapTargetIndex() {
+            let snapIndex = Math.round(currentIndexTarget);
+            gsap.to({ val: currentIndexTarget }, {
+                val: snapIndex,
                 duration: 0.8,
                 ease: "power2.out",
-                onUpdate: function () { targetRotation = this.targets()[0].val; }
+                onUpdate: function () { currentIndexTarget = this.targets()[0].val; }
             });
         }
 
-        // Ticker loop for lerped rotation update & state management
+        // Ticker loop for lerped update & state management
         gsap.ticker.add(() => {
-            // Smoothly interpolate current towards target
-            currentRotation += (targetRotation - currentRotation) * 0.1;
-
-            // Apply rotation to container wrapper
-            gsap.set(rotator, {
-                rotationY: currentRotation
-            });
-
+            // Smoothly interpolate current exact index towards target exact index
+            currentIndexExact += (currentIndexTarget - currentIndexExact) * 0.1;
             updateCardStates();
         });
 
         function updateCardStates() {
-            // Normalize current rotation to 0-359.99
-            let normalizedRot = currentRotation % 360;
-            if (normalizedRot < 0) normalizedRot += 360;
+            // Determine the active 'snapped' integer index relative to total cards for CSS classing
+            let activeIndexMod = Math.round(currentIndexExact) % totalCards;
+            if (activeIndexMod < 0) activeIndexMod += totalCards;
 
-            // Calculate which card index is closest to 0 degrees relative to camera
-            let activeIndex = Math.round((360 - normalizedRot) / cardAngle) % totalCards;
+            cards.forEach((card, i) => {
+                // Calculate raw offset between card index and camera index
+                let rawOffset = i - currentIndexExact;
 
-            // Apply scale and styling logic
-            cards.forEach(card => {
-                if (parseInt(card.dataset.index) === activeIndex) {
+                // Wrap offset to be between -totalCards/2 and totalCards/2
+                // This creates the infinite math loop where shortest distance is used
+                let half = totalCards / 2;
+                let offset = ((rawOffset + half) % totalCards + totalCards) % totalCards - half;
+                let absOffset = Math.abs(offset);
+
+                // Map offset to geometry for the fanning effect
+                let x = offset * 550; // Spread cards horizontally wider
+                let zPos = absOffset * -400; // Deeper Z recess for non-active 
+
+                // Rotation: 45deg fanned back, capped so they don't spin uncontrollably during fast drags
+                let rotY = offset * -40;
+                if (rotY > 55) rotY = 55;
+                if (rotY < -55) rotY = -55;
+
+                // Scale logic for popping the front element
+                let scaleClamp = 1 - absOffset;
+                if (scaleClamp < 0) scaleClamp = 0;
+                let scale = 0.85 + (scaleClamp * 0.30); // 1.15 at peak (center)
+
+                // Opacity fading for distant cards (fades into background)
+                let opacity = 1 - (absOffset * 0.4);
+                if (opacity < 0) opacity = 0;
+
+                // Apply geometry
+                gsap.set(card, {
+                    x: x,
+                    z: zPos,
+                    rotationY: rotY,
+                    scale: scale,
+                    opacity: opacity,
+                    transformOrigin: "50% 50%"
+                });
+
+                // Update active state class for glowing borders
+                if (i === activeIndexMod) {
                     card.classList.add('active');
                 } else {
                     card.classList.remove('active');

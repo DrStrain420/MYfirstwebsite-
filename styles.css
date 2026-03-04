@@ -46,6 +46,36 @@ body {
     }
 }
 
+.shooting-star {
+    position: absolute;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.8), #FFFFFF);
+    border-radius: 2px;
+    opacity: 0;
+    filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.8));
+}
+
+@keyframes shoot {
+    0% {
+        transform: translate(0, 0) rotate(225deg);
+        opacity: 0;
+    }
+
+    10% {
+        opacity: 1;
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-100vmax, 100vmax) rotate(225deg);
+        opacity: 0;
+    }
+}
+
 /* Typography elements */
 h1,
 h2,
@@ -118,25 +148,31 @@ nav {
     color: #AAAAAA;
 }
 
+.nav-links a.active {
+    color: rgba(255, 255, 255, 0.5);
+    text-decoration: underline;
+    text-underline-offset: 8px;
+}
+
 /* Hero Section (Now appearing below carousel) */
 .hero {
-    padding: 2rem 4rem 4rem;
+    padding: 1rem 4rem 2rem;
     text-align: center;
 }
 
 .hero h1 {
-    font-size: clamp(3rem, 10vw, 7.85rem);
-    /* Scaled down max size by ~2pts */
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    /* Scaled down max size to prevent cutoff */
     letter-spacing: -3px;
-    margin-top: 2rem;
-    /* Pushed down slightly */
+    margin-top: 0.5rem;
+    /* Pushed up slightly */
     margin-bottom: 1rem;
     white-space: nowrap;
     color: #FFFFFF;
     text-shadow: 0 0 0 rgba(138, 43, 226, 0);
     transition: text-shadow 0.5s ease;
     cursor: default;
-    font-family: 'Russo One', sans-serif;
+    font-family: 'Bebas Neue', sans-serif;
 }
 
 
@@ -159,8 +195,8 @@ main {
     height: 100%;
     max-width: 90vw;
     margin: 0 auto;
-    perspective: 3000px;
-    /* Increased 3D depth field to accommodate 25% larger boxes */
+    perspective: 1500px;
+    /* Flattened 3D depth field to widen focal length */
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,14 +206,10 @@ main {
 
 .carousel-rotator {
     position: relative;
-    width: 500px;
-    /* Increased by 25% (was 400px) */
-    height: 625px;
-    /* Increased by 25% (was 500px) */
+    width: 350px;
+    height: 350px;
     transform-style: preserve-3d;
     /* Children exist in 3D */
-    /* Push back further to fit larger boxes */
-    transform: translateZ(-900px);
     will-change: transform;
 }
 
@@ -191,17 +223,14 @@ main {
     cursor: pointer;
     user-select: none;
     -webkit-user-select: none;
-    /* Scale down inactive cards and dim them */
-    transition: filter 0.4s ease, transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+    /* Let GSAP handle transforms smoothly; CSS only handles brightness filter */
+    transition: filter 0.4s ease;
     filter: brightness(0.4);
-    transform: scale(0.85);
-    /* Default scale for distant cards */
 }
 
 .carousel-card.active {
     filter: brightness(1.2);
-    transform: scale(1.15);
-    /* Enlarge the front card specifically */
+    /* Enlarge the front card specifically via GSAP, CSS handles brightness */
 }
 
 /* Creating the 3D Box geometry for the game cases */
@@ -219,7 +248,7 @@ main {
     justify-content: center;
     text-align: center;
     font-size: 2rem;
-    font-family: 'Russo One', sans-serif;
+    font-family: 'Bebas Neue', sans-serif;
     text-transform: uppercase;
     letter-spacing: 2px;
     backface-visibility: hidden;
@@ -262,7 +291,7 @@ main {
     align-items: center;
     justify-content: center;
     gap: 3rem;
-    margin-top: 2rem;
+    margin-top: 4rem;
     z-index: 10;
 }
 
@@ -278,6 +307,12 @@ main {
     border-radius: 50%;
     cursor: pointer;
     transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+    padding-bottom: 4px;
+    /* Slight visual tweak for the angle brackets */
 }
 
 .nav-arrow:hover {
@@ -312,4 +347,141 @@ footer h2 {
 footer p {
     font-size: 1.2rem;
     color: #888888;
+}
+
+/* =========================================================================
+   Flat Gallery Page Grid (Curved Wall)
+========================================================================= */
+
+.gallery-page {
+    display: block;
+    min-height: 70vh;
+    padding: 2rem 0;
+    perspective: 1200px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    width: 100%;
+}
+
+.gallery-hero {
+    padding: 2rem 0 4rem;
+}
+
+.gallery-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+    width: max-content;
+    padding: 4rem 10vw;
+    margin: 0 auto;
+    transform-style: preserve-3d;
+}
+
+.gallery-item {
+    /* Proportion: Wii game/DVD case. Wider and shorter than previous jewel cases */
+    width: 260px;
+    height: 360px;
+    flex-shrink: 0;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease, z-index 0.4s;
+    filter: brightness(0.65);
+    transform-style: preserve-3d;
+    z-index: 1;
+}
+
+/* Base Curved Geometry Mapping for 8 columns extending horizontally */
+.gallery-item.col-1 {
+    transform: translateZ(300px) rotateY(45deg);
+}
+
+.gallery-item.col-2 {
+    transform: translateZ(150px) rotateY(30deg);
+}
+
+.gallery-item.col-3 {
+    transform: translateZ(50px) rotateY(15deg);
+}
+
+.gallery-item.col-4 {
+    transform: translateZ(-50px) rotateY(5deg);
+}
+
+.gallery-item.col-5 {
+    transform: translateZ(-50px) rotateY(-5deg);
+}
+
+.gallery-item.col-6 {
+    transform: translateZ(50px) rotateY(-15deg);
+}
+
+.gallery-item.col-7 {
+    transform: translateZ(150px) rotateY(-30deg);
+}
+
+.gallery-item.col-8 {
+    transform: translateZ(300px) rotateY(-45deg);
+}
+
+/* Hover Intensional Popping out of the wall structure. Center boxes are now intensely highlighted and pushed to z-index 100 to avoid blocking */
+.gallery-item:hover {
+    filter: brightness(1.2);
+    z-index: 100 !important;
+}
+
+.gallery-item.col-1:hover {
+    transform: translateZ(350px) rotateY(35deg) scale(1.1);
+}
+
+.gallery-item.col-2:hover {
+    transform: translateZ(200px) rotateY(20deg) scale(1.1);
+}
+
+.gallery-item.col-3:hover {
+    transform: translateZ(100px) rotateY(5deg) scale(1.1);
+}
+
+.gallery-item.col-4:hover {
+    transform: translateZ(50px) rotateY(0deg) scale(1.1);
+}
+
+.gallery-item.col-5:hover {
+    transform: translateZ(50px) rotateY(0deg) scale(1.1);
+}
+
+.gallery-item.col-6:hover {
+    transform: translateZ(100px) rotateY(-5deg) scale(1.1);
+}
+
+.gallery-item.col-7:hover {
+    transform: translateZ(200px) rotateY(-20deg) scale(1.1);
+}
+
+.gallery-item.col-8:hover {
+    transform: translateZ(350px) rotateY(-35deg) scale(1.1);
+}
+
+
+.gallery-item-content {
+    width: 100%;
+    height: 100%;
+    background-color: #050510;
+    border: 1px solid rgba(80, 150, 255, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 2rem;
+    font-family: 'Bebas Neue', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 10px 30px rgba(0, 0, 0, 0.5);
+    transition: border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.gallery-item:hover .gallery-item-content {
+    border-color: rgba(80, 150, 255, 1);
+    box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.8), 0 0 40px rgba(80, 150, 255, 0.5);
 }
